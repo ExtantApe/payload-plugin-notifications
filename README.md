@@ -55,7 +55,7 @@ Params are what a notice shows, so keep them to names and words. Never put ages,
 - **Shipping:** sends nothing itself. Its `noticeFor` gives the tracking status, and the plugin that owns the parcel sends it through here.
 - **Guardians:** registers its suggestion and link kinds and sends them through here.
 - **AI Budget:** registers `ai-budget:credits-out` and sends the credits-out notice through here.
-- **Playlists:** your site passes this plugin's `notify` as Playlists' `notify`, for the curators' digest and stopped syncs.
+- **Playlists:** your site writes the `notify` function Playlists asks for and has it call this plugin's, choosing who hears about waiting reviews and stopped syncs. The two functions take different arguments, so you can't pass one in as the other.
 
 **Color Theory:** none needed. It has no screens of its own, and its collections use Payload's standard admin, which takes Color Theory's admin colors when its `applyToAdmin` option is on.
 
