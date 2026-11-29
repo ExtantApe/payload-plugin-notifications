@@ -48,10 +48,16 @@ Params are what a notice shows, so keep them to names and words. Never put ages,
 
 **On its own:** Notifications needs only Payload, an `access.manage` rule, your kinds, and a way to send email (`sendEmail`, or Payload's email adapter). Run its queue and its clean-up from your scheduled jobs.
 
-**Works with:** any plugin that registers kinds at `config.custom.notificationKinds` and sends through `config.custom.notifications.notify`, as shown under [Install](#install). Neither side imports the other. Those designed so far:
+**Needs:** Payload `^3.80.0` as a peer dependency. No other EXTANT APE plugin is required.
+
+**Works with:** any plugin that registers kinds at `config.custom.notificationKinds` and sends through `config.custom.notifications.notify`, as shown under [Install](#install). Neither side imports the other. Those wired so far:
 - **Sample Kits:** your site points its `notify` option at this plugin's `notify`.
 - **Shipping:** sends nothing itself. Its `noticeFor` gives the tracking status, and the plugin that owns the parcel sends it through here.
-- **Guardians** (planned): its suggestion and link notices, from its 0.1.
+- **Guardians:** registers its suggestion and link kinds and sends them through here.
+- **AI Budget:** registers `ai-budget:credits-out` and sends the credits-out notice through here.
+- **Playlists:** your site passes this plugin's `notify` as Playlists' `notify`, for the curators' digest and stopped syncs.
+
+**Color Theory:** none needed. It has no screens of its own, and its collections use Payload's standard admin, which takes Color Theory's admin colors when its `applyToAdmin` option is on.
 
 **Family:** Notifications has no family on purpose: it's meant to work with any plugin. The families are a working draft, and Fulfillment, where several of its partners sit, is due to be split.
 
