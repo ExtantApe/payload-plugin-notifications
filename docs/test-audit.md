@@ -2,6 +2,21 @@
 
 Kept by this repo's maintainers: after each feature or fix, and at least every 14 days while it changes. Newest first.
 
+## 2026-12-08: the stored link (K892)
+
+Suite: 31 tests before, 35 after (`npm test`).
+
+| Promise | Test |
+| --- | --- |
+| A site path passes; anything with a scheme, a protocol-relative start, backslashes, spaces, control characters or over 2000 characters doesn't | `test/link.test.ts`, `the site path check` |
+| Every write refuses a link that isn't a site path, storing nothing: `notify`, Local API create, update and bulk update with access skipped, REST and GraphQL | `refuses an unsafe link through notify, Local API...` |
+| A link stored earlier that isn't a site path reads as null through find, findByID, `listNotifications`, REST, `/mine` and GraphQL | `reads an unsafe link stored earlier as null...` |
+| The email copy never carries it (it links to the preferences page), and the next save clears it | `never puts an unsafe link stored earlier into the email copy...` |
+
+Gaps found: the field took any text from server code writing with the Local API, and read back whatever was stored, into the list, the API and the email copy. `notify` already refused these.
+
+Gaps added: the 4 tests above. With `src/collections.ts` and `src/notify.ts` put back, the 3 database tests fail. Gaps skipped: a site's own `absoluteURL` (it gets a checked path and is the site's to test), and Postgres.
+
 ## 2026-11-26: sweep after 0.1.0
 
 All tests are in `test/notifications.test.ts`, so each one below is named by its group and the start of its title. 31 tests, up from 22. The plugin's code didn't change.
