@@ -1,6 +1,7 @@
 import type { Payload, Where } from 'payload'
 
 import { kindsOf } from './kinds.js'
+import { sitePath } from './link.js'
 import { sendOne } from './queue.js'
 import type { NotifyInput, NotifyResult, Req } from './types.js'
 import { asReq, configOf, errorShape, HOUR, idOf } from './util.js'
@@ -31,7 +32,7 @@ export async function notify(payload: Payload, input: NotifyInput, req?: Req): P
     if (!kind) return refuse(payload, kindKey, 'unknown kind')
     const params = input.params ?? {}
     if (typeof params !== 'object' || Array.isArray(params) || Object.values(params).some((v) => typeof v !== 'string')) return refuse(payload, kindKey, 'params must be strings')
-    if (input.link !== undefined && input.link !== null && (typeof input.link !== 'string' || !/^\/(?![/\\])[^\\\s\x00-\x1f]*$/.test(input.link) || input.link.length > 2000))
+    if (input.link !== undefined && input.link !== null && sitePath(input.link) === null)
       return refuse(payload, kindKey, 'link must be a site path')
     const scope = idOf(input.scope)
     if (o.scopeField && scope === null) return refuse(payload, kindKey, 'no scope')

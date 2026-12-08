@@ -1,5 +1,6 @@
 import type { Access, CollectionConfig } from 'payload'
 
+import { sitePathField } from './link.js'
 import { PRIORITIES, type ResolvedNotifications } from './types.js'
 
 /**
@@ -40,7 +41,7 @@ export const notificationsCollection = (o: ResolvedNotifications): CollectionCon
     { name: 'recipient', type: 'relationship', relationTo: o.users as never, required: true, index: true },
     { name: 'kind', type: 'text', required: true, index: true },
     { name: 'params', type: 'json', admin: { description: 'Names and words shown in the message. Never private details.' } },
-    { name: 'link', type: 'text', admin: { description: 'The site path the notice opens.' } },
+    sitePathField('link', { admin: { description: 'The site path the notice opens.' } }),
     { name: 'readAt', type: 'date', index: true },
     { name: 'priority', type: 'select', options: PRIORITIES, defaultValue: 'normal', required: true },
     { name: 'dedupeKey', type: 'text', admin: { hidden: true }, access: managersOnly(o) },

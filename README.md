@@ -11,6 +11,7 @@ Notifications for Payload: in-site notices, email copies people can turn off per
   - It never throws, so a notice can't break the action that caused it.
   - Nobody is told about their own action.
   - Params must be strings, and the link must be a path on your site.
+  - The stored `link` field holds only a path on your site, from any write, server code that skips access included. An older stored value that isn't one reads back as null, so lists, the API and email copies never show it, and the next save clears it.
   - The same `dedupeKey` for the same person within 24 hours is stored once.
   - Inside your transaction (a `req` with one), a rolled-back action leaves no notice, and the email waits for the queue instead of going out before the commit. A refused or failed notice never rolls back your transaction, because notify checks everything first and writes through the database adapter, not a Payload operation. A database error inside your transaction (a write conflict, say) can still abort it, as any write in it would.
   - Dedupe is a check, then a write: two calls at the same moment can both be stored.
