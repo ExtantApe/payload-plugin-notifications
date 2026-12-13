@@ -426,6 +426,24 @@ describe('reading and access', () => {
     expect((await call('/notification-preferences/mine', 'post', a, { site: siteA, body: { key: 'kind:made-up', email: false } })).status).toBe(400)
     expect((await call('/notification-preferences/mine', 'post', a, { site: siteA, body: { key: 'all', email: 'no' } })).status).toBe(400)
   })
+
+  it('keeps a 401 or 403 refusal from Payload and turns any other failure into a plain 400', async () => {
+    const a = await person()
+    const find = payload.find.bind(payload)
+    const failWith = (error: unknown) => vi.spyOn(payload, 'find').mockImplementation(((args: Doc) => (args.collection === 'notifications' ? Promise.reject(error) : find(args as never))) as never)
+    for (const [error, status, message] of [
+      [Object.assign(new Error('made-up refusal'), { status: 403 }), 403, 'Not allowed.'],
+      [Object.assign(new Error('made-up refusal'), { status: 401 }), 401, 'Sign in first.'],
+      [Object.assign(new Error('made-up refusal'), { status: 404 }), 400, 'Something went wrong. Please try again.'],
+      [new Error('made-up failure'), 400, 'Something went wrong. Please try again.'],
+    ] as const) {
+      const spy = failWith(error)
+      const res = await call('/notifications/mine', 'get', a, { site: siteA })
+      spy.mockRestore()
+      expect(res.status).toBe(status)
+      expect(res.body).toEqual({ error: message })
+    }
+  })
 })
 
 describe('retention', () => {
