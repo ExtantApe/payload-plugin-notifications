@@ -436,10 +436,10 @@ describe('reading and access', () => {
       [Object.assign(new Error('made-up refusal'), { status: 401 }), 401, 'Sign in first.'],
       [Object.assign(new Error('made-up refusal'), { status: 404 }), 400, 'Something went wrong. Please try again.'],
       [new Error('made-up failure'), 400, 'Something went wrong. Please try again.'],
+      [Object.defineProperty(new Error('made-up failure'), 'status', { get: () => { throw new Error('made-up getter failure') } }), 400, 'Something went wrong. Please try again.'],
     ] as const) {
       const spy = failWith(error)
-      const res = await call('/notifications/mine', 'get', a, { site: siteA })
-      spy.mockRestore()
+      const res = await call('/notifications/mine', 'get', a, { site: siteA }).finally(() => spy.mockRestore())
       expect(res.status).toBe(status)
       expect(res.body).toEqual({ error: message })
     }

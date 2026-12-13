@@ -105,3 +105,11 @@ Gaps skipped, and why:
 - **A real tenant plugin.** The test adds the site field itself; the first site's switch tests the real one.
 - **Real email.** It goes through the site's sender, which the site tests.
 - **Locales in `text`.** The plugin passes `req.locale` through; what the words are is the kind owner's job.
+
+## 2026-12-13 (K1294)
+
+What changed: the endpoint wrapper keeps a 401 or 403 status raised inside a request.
+
+- **Covered, added:** a 403 and a 401 pass through with fixed text, other statuses (404) and plain errors stay 400, and a status that throws when read stays 400 (`reading and access > keeps a 401 or 403 refusal…`). The test fails without the change.
+- **Checked by hand in review, not kept as tests:** no new existence difference between another person's id, a missing id and a forbidden one.
+- **Skipped:** the other four endpoints share the same wrapper, so one endpoint proves it.
