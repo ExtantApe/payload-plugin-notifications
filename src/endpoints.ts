@@ -39,6 +39,14 @@ const guarded =
       return await fn(req, me)
     } catch (error) {
       req.payload.logger.error({ ...errorShape(error), msg: 'notifications: request failed' })
+      // A refusal from Payload (an APIError with 401 or 403, as a masquerade session raises) keeps its status.
+      let status: unknown
+      try {
+        status = (error as { status?: unknown } | null)?.status
+      } catch {
+        status = undefined // a status that throws when read is no refusal; it stays a plain 400
+      }
+      if (status === 401 || status === 403) return json({ error: status === 401 ? 'Sign in first.' : 'Not allowed.' }, status)
       return json({ error: 'Something went wrong. Please try again.' }, 400)
     }
   }

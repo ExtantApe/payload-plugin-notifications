@@ -36,7 +36,7 @@ Notifications for Payload: in-site notices, email copies people can turn off per
     | `GET /api/notification-preferences/mine` | | `{ allEmail, rows: [{ key, label, email, required }] }` |
     | `POST /api/notification-preferences/mine` | `{ key, email }`, where key is `all` or a row's key | the preferences |
 
-    They're collection endpoints, so with other slugs the paths follow. Signed out is 401, and a request with no site is 403.
+    They're collection endpoints, so with other slugs the paths follow. Signed out is 401, and a request with no site is 403. A refusal the host raises mid-request (a 401 or 403 from a hook, as during a masquerade) keeps its status with a short message; any other failure is a 400.
 
   - The same functions are exported for your own pages: `listNotifications`, `unreadCount`, `markRead`, `getPreferences`, `setPreference`.
 - **Retention:** `pruneNotifications(payload)`, daily, deletes read notices older than 180 days (`retentionDays`) and unread ones older than twice that.
